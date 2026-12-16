@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Morning Variance Report: {{ report_day }}</title>
+<style>
+  :root { --ink:#1d2329; --muted:#5f6b76; --line:#e3e7eb; --bg:#f6f7f8; --card:#fff;
+          --accent:#b8860b; --bad:#b4442f; --good:#2f7a4f; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.5 -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+         color:var(--ink); background:var(--bg); }
+  .wrap { max-width:980px; margin:0 auto; padding:28px 20px 48px; }
+  .banner { font-size:12px; color:var(--muted); border:1px dashed var(--line); background:#fff;
+            padding:6px 10px; border-radius:6px; margin-bottom:18px; }
+  header h1 { margin:0; font-size:26px; letter-spacing:-.01em; }
+  header p { margin:4px 0 0; color:var(--muted); }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:18px 20px; margin-top:16px; }
+  .summary { border-left:4px solid var(--accent); font-size:16px; }
+  .summary h2 { margin-top:0; }
+  h2 { font-size:15px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); margin:0 0 12px; }
+  .kpis { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-top:16px; }
+  .kpi { background:#fff; border:1px solid var(--line); border-radius:10px; padding:14px 16px; }
+  .kpi .l { font-size:12px; color:var(--muted); text-transform:uppercase; letter-spacing:.05em; }
+  .kpi .v { font-size:26px; font-weight:650; margin-top:2px; font-variant-numeric:tabular-nums; }
+  .bad { color:var(--bad); } .good { color:var(--good); }
+  table { width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums; }
+  th, td { text-align:left; padding:8px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { font-size:12px; color:var(--muted); font-weight:600; text-transform:uppercase; letter-spacing:.04em; }
+  td.num, th.num { text-align:right; }
+  .rank { font-weight:700; color:var(--accent); width:28px; }
+  .share { display:flex; align-items:center; gap:8px; justify-content:flex-end; }
+  .bar { height:8px; background:var(--accent); border-radius:4px; opacity:.85; }
+  .small { font-size:13px; color:var(--muted); }
+  .hl td { background:#fff8e6; font-weight:600; }
+  .two { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  .pass { color:var(--good); font-weight:600; } .fail { color:var(--bad); font-weight:600; }
+  .two > table { align-self:start; } .nowrap { white-space:nowrap; }
+  @media (max-width:720px) { .kpis, .two { grid-template-columns:1fr; } }
+  @media print { body { background:#fff; } .card, .kpi { break-inside:avoid; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="banner">Prototype built on synthetic data shaped like an open-pit, heap-leach gold operation. No real mine's data is used. Built by Kiran Kore.</div>
+
+  <header>
+    <h1>Morning Variance Report</h1>
+    <p>Operating day {{ report_day }} &middot; published before the {{ publish_day }} morning meeting</p>
+  </header>
+
+  <div class="kpis">
+    <div class="kpi"><div class="l">Planned tons moved</div><div class="v">{{ plan_t|n }}</div></div>
+    <div class="kpi"><div class="l">Actual tons moved</div><div class="v">{{ act_t|n }}</div></div>
+    <div class="kpi"><div class="l">Variance</div><div class="v {{ 'bad' if var_pct < 0 else 'good' }}">{{ var_pct|pct }}</div></div>
+  </div>
+
+  <div class="card summary">
+    <h2>What happened</h2>
+    {{ summary }}
+  </div>
+
+  <div class="card">
+    <h2>Top three drivers</h2>
+    <table>
+      <tr><th></th><th>Driver</th><th>Where</th><th>Source</th><th class="num">Tons</th><th class="num">Share of gap</th></tr>
+      {% for d in top3 %}
+      <tr>
+        <td class="rank">{{ loop.index }}</td>
+        <td><strong>{{ d.kind }}</strong><br><span class="small">{{ d.label }}</span></td>
+        <td>{{ d.where }}</td>
+        <td class="small">{{ d.ref }}</td>
+        <td class="num">{{ d.tons|n }}</td>
+        <td class="num"><div class="share"><div class="bar" style="width:{{ [d.share*120, 2]|max }}px"></div>{{ '%.0f%%'|format(d.share*100) }}</div></td>
+      </tr>
+      {% endfor %}
+      <tr><td></td><td colspan="3" class="small">Everything else (net of small gains and losses across all shifts)</td>
+          <td class="num small">{{ unexplained|n }}</td><td class="num small">{{ '%.0f%%'|format(unexplained/shortfall*100) }}</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2>By shift and pit</h2>
+    <table>
+      <tr><th>Shift</th><th>Pit</th><th class="num">Plan t</th><th class="num">Actual t</th><th class="num">Var</th>
+          <th class="num">Downtime t</th><th class="num">Payload t</th><th class="num">Cycle t</th><th class="num">Other t</th></tr>
+      {% for r in by_shift %}
+      <tr>
+        <td>{{ r.shift }}</td><td>{{ r.pit }}</td>
+        <td class="num">{{ r.planned_tons|n }}</td><td class="num">{{ r.actual_tons|n }}</td>
+        <td class="num {{ 'bad' if r.var_pct < 0 else 'good' }}">{{ r.var_pct|pct }}</td>
+        <td class="num">{{ r.downtime|n }}</td><td class="num">{{ r.payload|n }}</td>
+        <td class="num">{{ r.cycle|n }}</td><td class="num">{{ r.unexplained|n }}</td>
+      </tr>
+      {% endfor %}
+    </table>
+    <p class="small">Each row ties out: plan minus actual equals downtime + payload + cycle + other. Driver math runs in <code>calcs/variance.lua</code>.</p>
+  </div>
+
+  <div class="two">
+    <div class="card">
+      <h2>Last 14 days</h2>
+      <table>
+        <tr><th>Day</th><th class="num">Plan t</th><th class="num">Actual t</th><th class="num">Var</th></tr>
+        {% for t in trend %}
+        <tr class="{{ 'hl' if t.is_report }}"><td>{{ t.date }}</td><td class="num">{{ t.plan|n }}</td>
+            <td class="num">{{ t.actual|n }}</td><td class="num {{ 'bad' if t.var_pct < 0 else 'good' }}">{{ t.var_pct|pct }}</td></tr>
+        {% endfor %}
+      </table>
+    </div>
+
+    <div class="card">
+      <h2>Leach pad: why ounces lag tons</h2>
+      <p>Ore stacked in the last 14 days holds about <strong>{{ leach_oz|n }} oz</strong>. On the placeholder recovery curve,
+         about <strong>{{ leach_rec_oz|n }} oz</strong> should have come off the pad by now, out of roughly
+         <strong>{{ leach_ult_oz|n }} oz</strong> eventually recoverable ({{ '%.0f%%'|format(ultimate*100) }} ultimate).</p>
+      <p class="small">So a shortfall in tons stacked this week shows up in ounces poured weeks and months later.
+         Plan vs actual on ounces needs pad inventory by stacking date, not just this week's production.
+         Curve parameters are placeholders; a site would fit them from column tests and pad history.</p>
+      <table>
+        <tr><th>Stacked</th><th class="num">Ore t</th><th class="num">Contained oz</th><th class="num">Days on pad</th><th class="num">Recovered to date</th></tr>
+        {% for x in leach[-5:] %}
+        <tr><td class="nowrap">{{ x.date }}</td><td class="num">{{ x.tons|n }}</td><td class="num">{{ x.oz|n }}</td>
+            <td class="num">{{ x.days }}</td><td class="num">{{ '%.1f%%'|format(x.rec*100) }}</td></tr>
+        {% endfor %}
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Sources and checks</h2>
+    <div class="two">
+      <table>
+        <tr><th>Source system</th><th class="num">Rows</th></tr>
+        {% for k, v in counts.items() %}<tr><td>{{ k }}</td><td class="num">{{ v|n }}</td></tr>{% endfor %}
+      </table>
+      <table>
+        <tr><th>Check</th><th class="num">Result</th></tr>
+        {% for c in dq %}<tr><td>{{ c.name }}</td><td class="num {{ 'pass' if c.ok else 'fail' }}">{{ 'PASS' if c.ok else 'FAIL' }} ({{ c.value }})</td></tr>{% endfor %}
+      </table>
+    </div>
+    <p class="small">Pipeline: Python loads each system into SQLite, SQL reconciles them by shift window (night shift crosses midnight, and maintenance events can straddle shifts), Lua explains each shortfall by driver, and this page is rendered at {{ generated }}.</p>
+  </div>
+</div>
+</body>
+</html>

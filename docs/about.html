@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Morning Variance Report: About</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: plain, confident, short; a one-page project overview anyone can forward.
+IDEA: a mine-site shift board: three feeds coming together into one morning number.
+PICTURE: three source cards flowing into one "Technical Data Center" view and a morning report card.
+COLOUR and TYPE: deep pine field (Colorado high country), white, one gold accent; Archivo + Source Sans 3.
+LAYOUT: pine hero with the flow picture, then three short white bands: why, what's honest, next step.
+*/
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#0f1714);--ink:light-dark(#17201c,#e8eee9);--muted:light-dark(#56635c,#a3b1a9);
+  --line:light-dark(#dfe5e1,#26332d);--card:light-dark(#ffffff,#16211c);
+  --pine:#1d3a31;--pine2:#264a3f;--gold:#c99a2e;--goldInk:light-dark(#8a6512,#e2b955);--bad:light-dark(#a8402c,#ef8a74)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,system-ui,sans-serif;margin:0;text-wrap:balance}
+.band{padding:clamp(28px,4vw,60px) max(5vw,16px)}
+.in{max-width:1080px;margin:0 auto}
+.hero{background:var(--pine);color:#eef3ef}
+.who{font-size:15px;color:#b9cbc1}
+.hero h1{font-size:clamp(30px,4.2vw,46px);line-height:1.08;font-weight:800;margin:6px 0 10px;color:#fff}
+.lede{max-width:62ch;color:#d6e2db;margin:0}
+.flow{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1.05fr) auto minmax(0,1.2fr);gap:14px;align-items:center;margin-top:32px}
+.srcs{display:grid;gap:10px}
+.src{background:var(--pine2);border:1px solid #3b6356;border-radius:10px;padding:10px 14px}
+.src b{display:block;color:#fff;font-weight:600}
+.src span{font-size:14px;color:#b9cbc1}
+.arrow{color:var(--gold);font-size:28px;font-weight:800;text-align:center}
+.tdc{background:#f4f1e6;color:#17201c;border-radius:12px;padding:16px;border-bottom:4px solid var(--gold)}
+.tdc h3{font-size:18px}
+.tdc p{margin:6px 0 0;font-size:15px;color:#46524b}
+.rep{background:#fff;color:#17201c;border-radius:12px;padding:16px 18px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.rep .k{font-size:13px;color:#56635c}
+.rep .big{font:800 34px/1 Archivo,sans-serif;color:#a8402c;margin:4px 0 8px}
+.rep p{margin:0;font-size:15px}
+.rep .why{margin-top:10px;display:grid;gap:6px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:8px;align-items:center;font-size:14px}
+.meter{height:7px;border-radius:4px;background:#ece8da;margin-top:3px}
+.meter i{display:block;height:100%;border-radius:4px;background:var(--gold)}
+.row em{font-style:normal;text-align:right;font-weight:600;white-space:nowrap}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:8px;font-weight:600;text-decoration:none}
+.btn.p{background:var(--gold);color:#1a1405}
+.btn.s{border:1px solid #6f8f83;color:#fff}
+.btn:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.note{font-size:13px;color:#a8bdb2;margin-top:12px}
+h2{font-size:clamp(22px,2.6vw,30px);line-height:1.1;margin-bottom:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.c{border:1px solid var(--line);border-radius:12px;padding:16px 18px;background:var(--card)}
+.c h3{font-size:17px;margin-bottom:6px}
+.c .q{font-size:14px;color:var(--goldInk);font-weight:600;margin-bottom:8px}
+.c p{margin:0;color:var(--muted);font-size:16px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
+ul{margin:0;padding-left:20px}li{margin:6px 0}
+.alt{background:light-dark(#f5f7f5,#121c18)}
+.foot{font-size:15px;color:var(--muted)}
+.foot b{color:var(--ink)}
+@media(max-width:860px){.flow{grid-template-columns:minmax(0,1fr)}.arrow{transform:rotate(90deg)}.grid3,.two{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<section class="band hero">
+  <div class="in">
+    <div class="who">Kiran Kore · Data Engineer · mining data prototype</div>
+    <h1>Plan vs actual by the morning meeting, not month end</h1>
+    <p class="lede">A mine's morning meeting needs plan, actual production and maintenance data in one coherent view. This prototype does that: three separate site systems reconciled into one report that explains why a shift missed plan.</p>
+
+    <div class="flow" aria-label="How the prototype works">
+      <div class="srcs">
+        <div class="src"><b>Mine plan</b><span>Tons each pit should move, per shift</span></div>
+        <div class="src"><b>Truck loads</b><span>Every haul: tons, time, trip length</span></div>
+        <div class="src"><b>Maintenance</b><span>When each truck was down, and why</span></div>
+      </div>
+      <div class="arrow" aria-hidden="true">→</div>
+      <div class="tdc">
+        <h3>One coherent view</h3>
+        <p>Python loads each system. SQL lines them up by shift and pit. Lua works out how much each problem cost.</p>
+      </div>
+      <div class="arrow" aria-hidden="true">→</div>
+      <div class="rep">
+        <div class="k">Morning report · sample day</div>
+        <div class="big">−5.0% vs plan</div>
+        <p>5,624 tons short. Top reasons:</p>
+        <div class="why">
+          <div class="row"><div>Truck T206 down 7.5 h<div class="meter"><i style="width:60%"></i></div></div><em>60%</em></div>
+          <div class="row"><div>Slow haul cycles, East Pit<div class="meter"><i style="width:20%"></i></div></div><em>20%</em></div>
+          <div class="row"><div>Truck T211 down 1.5 h<div class="meter"><i style="width:12%"></i></div></div><em>12%</em></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="cta">
+      <a class="btn p" href="report.html">Open the morning report</a>
+      <a class="btn s" href="index.html">Try the shift simulator</a>
+      <a class="btn s" href="https://www.linkedin.com/in/kirankore-data" target="_blank" rel="noopener">LinkedIn</a>
+    </div>
+    <div class="note">Built on made-up data shaped like an open-pit, heap-leach gold mine. No real mine's data is used.</div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="in">
+    <h2>What it does</h2>
+    <div class="grid3">
+      <div class="c"><div class="q">Plan and actuals in one place</div>
+        <h3>Three systems, one view</h3><p>Plan, truck loads and maintenance joined by shift, including night shifts that cross midnight and breakdowns that span two shifts.</p></div>
+      <div class="c"><div class="q">Python, SQL and Lua</div>
+        <h3>All three languages</h3><p>Python runs the pipeline, SQL does the joins, and the site calculations live in a Lua module, kept separate so they're easy to check and change.</p></div>
+      <div class="c"><div class="q">Calculations you can trust</div>
+        <h3>Numbers that tie out</h3><p>Every shortfall adds back exactly to its causes, and five automatic checks flag bad or missing data before anyone sees the report.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="in two">
+    <div>
+      <h2>What I bring</h2>
+      <ul>
+        <li>Six years consolidating data from 30+ disconnected systems into one trusted view</li>
+        <li>Automated plan-versus-actual reconciliation that catches gaps before numbers are reported</li>
+        <li>Production support: job monitoring, incident triage, root cause analysis, on-call</li>
+        <li>MS in Business Analytics, University of Colorado Denver; based in Colorado</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Straight about the gaps</h2>
+      <ul>
+        <li><b>No mining experience.</b> I'd learn the operation from the people who run it. My father spent his career as a coal miner, so site work isn't abstract to me.</li>
+        <li><b>New to Lua.</b> The calculation module in this prototype is my first Lua. It's a small language and I picked it up fast.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="in">
+    <h2>Next step</h2>
+    <p class="foot">I'd welcome a conversation about mining and operations data work.<br>
+    <b>Kiran Kore</b> · kirankore619@gmail.com</p>
+  </div>
+</section>
+</body>
+</html>

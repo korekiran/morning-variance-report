@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Morning Variance Report: Thursday 19 November 2026</title>
+<style>
+  :root { --ink:#1d2329; --muted:#5f6b76; --line:#e3e7eb; --bg:#f6f7f8; --card:#fff;
+          --accent:#b8860b; --bad:#b4442f; --good:#2f7a4f; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.5 -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+         color:var(--ink); background:var(--bg); }
+  .wrap { max-width:980px; margin:0 auto; padding:28px 20px 48px; }
+  .banner { font-size:12px; color:var(--muted); border:1px dashed var(--line); background:#fff;
+            padding:6px 10px; border-radius:6px; margin-bottom:18px; }
+  header h1 { margin:0; font-size:26px; letter-spacing:-.01em; }
+  header p { margin:4px 0 0; color:var(--muted); }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:18px 20px; margin-top:16px; }
+  .summary { border-left:4px solid var(--accent); font-size:16px; }
+  .summary h2 { margin-top:0; }
+  h2 { font-size:15px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); margin:0 0 12px; }
+  .kpis { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-top:16px; }
+  .kpi { background:#fff; border:1px solid var(--line); border-radius:10px; padding:14px 16px; }
+  .kpi .l { font-size:12px; color:var(--muted); text-transform:uppercase; letter-spacing:.05em; }
+  .kpi .v { font-size:26px; font-weight:650; margin-top:2px; font-variant-numeric:tabular-nums; }
+  .bad { color:var(--bad); } .good { color:var(--good); }
+  table { width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums; }
+  th, td { text-align:left; padding:8px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { font-size:12px; color:var(--muted); font-weight:600; text-transform:uppercase; letter-spacing:.04em; }
+  td.num, th.num { text-align:right; }
+  .rank { font-weight:700; color:var(--accent); width:28px; }
+  .share { display:flex; align-items:center; gap:8px; justify-content:flex-end; }
+  .bar { height:8px; background:var(--accent); border-radius:4px; opacity:.85; }
+  .small { font-size:13px; color:var(--muted); }
+  .hl td { background:#fff8e6; font-weight:600; }
+  .two { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  .pass { color:var(--good); font-weight:600; } .fail { color:var(--bad); font-weight:600; }
+  .two > table { align-self:start; } .nowrap { white-space:nowrap; }
+  @media (max-width:720px) { .kpis, .two { grid-template-columns:1fr; } }
+  @media print { body { background:#fff; } .card, .kpi { break-inside:avoid; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="banner">Prototype built on synthetic data shaped like an open-pit, heap-leach gold operation. No real mine's data is used. Built by Kiran Kore.</div>
+
+  <header>
+    <h1>Morning Variance Report</h1>
+    <p>Operating day Thursday 19 November 2026 &middot; published before the Friday 20 November morning meeting</p>
+  </header>
+
+  <div class="kpis">
+    <div class="kpi"><div class="l">Planned tons moved</div><div class="v">113,400</div></div>
+    <div class="kpi"><div class="l">Actual tons moved</div><div class="v">107,776</div></div>
+    <div class="kpi"><div class="l">Variance</div><div class="v bad">-5.0%</div></div>
+  </div>
+
+  <div class="card summary">
+    <h2>What happened</h2>
+    Thursday finished 5,624 tons (5.0%) below plan. The biggest single cause was T206 being down 7.5 hours (hydraulic hose failure) in North Pit, night shift, worth about 3,375 tons, or 60% of the gap. Next were slow haul cycles in East Pit, night shift (1,142 t) and T211 being down 1.5 hours (tire change) in East Pit, day shift (675 t). Together the top three explain 92% of the shortfall. The rest is small items spread across shifts, partly offset by crews running about 1,099 tons ahead of plan rate elsewhere.
+  </div>
+
+  <div class="card">
+    <h2>Top three drivers</h2>
+    <table>
+      <tr><th></th><th>Driver</th><th>Where</th><th>Source</th><th class="num">Tons</th><th class="num">Share of gap</th></tr>
+      
+      <tr>
+        <td class="rank">1</td>
+        <td><strong>Equipment downtime</strong><br><span class="small">T206 down 7.5 h (hydraulic hose failure)</span></td>
+        <td>North Pit, night shift</td>
+        <td class="small">WO-1012</td>
+        <td class="num">3,375</td>
+        <td class="num"><div class="share"><div class="bar" style="width:72.01280227596017px"></div>60%</div></td>
+      </tr>
+      
+      <tr>
+        <td class="rank">2</td>
+        <td><strong>Haul cycle</strong><br><span class="small">Cycles averaged 33.6 min vs 32 min plan</span></td>
+        <td>East Pit, night shift</td>
+        <td class="small">Fleet</td>
+        <td class="num">1,142</td>
+        <td class="num"><div class="share"><div class="bar" style="width:24.35892390884089px"></div>20%</div></td>
+      </tr>
+      
+      <tr>
+        <td class="rank">3</td>
+        <td><strong>Equipment downtime</strong><br><span class="small">T211 down 1.5 h (tire change)</span></td>
+        <td>East Pit, day shift</td>
+        <td class="small">WO-1009</td>
+        <td class="num">675</td>
+        <td class="num"><div class="share"><div class="bar" style="width:14.402560455192033px"></div>12%</div></td>
+      </tr>
+      
+      <tr><td></td><td colspan="3" class="small">Everything else (net of small gains and losses across all shifts)</td>
+          <td class="num small">-1,099</td><td class="num small">-20%</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2>By shift and pit</h2>
+    <table>
+      <tr><th>Shift</th><th>Pit</th><th class="num">Plan t</th><th class="num">Actual t</th><th class="num">Var</th>
+          <th class="num">Downtime t</th><th class="num">Payload t</th><th class="num">Cycle t</th><th class="num">Other t</th></tr>
+      
+      <tr>
+        <td>Day</td><td>East Pit</td>
+        <td class="num">23,625</td><td class="num">23,051</td>
+        <td class="num bad">-2.4%</td>
+        <td class="num">945</td><td class="num">-11</td>
+        <td class="num">-47</td><td class="num">-313</td>
+      </tr>
+      
+      <tr>
+        <td>Day</td><td>North Pit</td>
+        <td class="num">33,075</td><td class="num">32,286</td>
+        <td class="num bad">-2.4%</td>
+        <td class="num">0</td><td class="num">594</td>
+        <td class="num">236</td><td class="num">-41</td>
+      </tr>
+      
+      <tr>
+        <td>Night</td><td>East Pit</td>
+        <td class="num">23,625</td><td class="num">22,776</td>
+        <td class="num bad">-3.6%</td>
+        <td class="num">0</td><td class="num">24</td>
+        <td class="num">1,142</td><td class="num">-317</td>
+      </tr>
+      
+      <tr>
+        <td>Night</td><td>North Pit</td>
+        <td class="num">33,075</td><td class="num">29,663</td>
+        <td class="num bad">-10.3%</td>
+        <td class="num">3,600</td><td class="num">97</td>
+        <td class="num">143</td><td class="num">-428</td>
+      </tr>
+      
+    </table>
+    <p class="small">Each row ties out: plan minus actual equals downtime + payload + cycle + other. Driver math runs in <code>calcs/variance.lua</code>.</p>
+  </div>
+
+  <div class="two">
+    <div class="card">
+      <h2>Last 14 days</h2>
+      <table>
+        <tr><th>Day</th><th class="num">Plan t</th><th class="num">Actual t</th><th class="num">Var</th></tr>
+        
+        <tr class=""><td>Fri 06 Nov</td><td class="num">113,400</td>
+            <td class="num">112,639</td><td class="num bad">-0.7%</td></tr>
+        
+        <tr class=""><td>Sat 07 Nov</td><td class="num">113,400</td>
+            <td class="num">112,417</td><td class="num bad">-0.9%</td></tr>
+        
+        <tr class=""><td>Sun 08 Nov</td><td class="num">113,400</td>
+            <td class="num">113,508</td><td class="num good">+0.1%</td></tr>
+        
+        <tr class=""><td>Mon 09 Nov</td><td class="num">113,400</td>
+            <td class="num">113,454</td><td class="num good">+0.0%</td></tr>
+        
+        <tr class=""><td>Tue 10 Nov</td><td class="num">113,400</td>
+            <td class="num">112,864</td><td class="num bad">-0.5%</td></tr>
+        
+        <tr class=""><td>Wed 11 Nov</td><td class="num">113,400</td>
+            <td class="num">113,380</td><td class="num bad">-0.0%</td></tr>
+        
+        <tr class=""><td>Thu 12 Nov</td><td class="num">113,400</td>
+            <td class="num">112,924</td><td class="num bad">-0.4%</td></tr>
+        
+        <tr class=""><td>Fri 13 Nov</td><td class="num">113,400</td>
+            <td class="num">114,586</td><td class="num good">+1.0%</td></tr>
+        
+        <tr class=""><td>Sat 14 Nov</td><td class="num">113,400</td>
+            <td class="num">113,554</td><td class="num good">+0.1%</td></tr>
+        
+        <tr class=""><td>Sun 15 Nov</td><td class="num">113,400</td>
+            <td class="num">113,476</td><td class="num good">+0.1%</td></tr>
+        
+        <tr class=""><td>Mon 16 Nov</td><td class="num">113,400</td>
+            <td class="num">113,221</td><td class="num bad">-0.2%</td></tr>
+        
+        <tr class=""><td>Tue 17 Nov</td><td class="num">113,400</td>
+            <td class="num">113,031</td><td class="num bad">-0.3%</td></tr>
+        
+        <tr class=""><td>Wed 18 Nov</td><td class="num">113,400</td>
+            <td class="num">113,187</td><td class="num bad">-0.2%</td></tr>
+        
+        <tr class="hl"><td>Thu 19 Nov</td><td class="num">113,400</td>
+            <td class="num">107,776</td><td class="num bad">-5.0%</td></tr>
+        
+      </table>
+    </div>
+
+    <div class="card">
+      <h2>Leach pad: why ounces lag tons</h2>
+      <p>Ore stacked in the last 14 days holds about <strong>11,427 oz</strong>. On the placeholder recovery curve,
+         about <strong>870 oz</strong> should have come off the pad by now, out of roughly
+         <strong>6,285 oz</strong> eventually recoverable (55% ultimate).</p>
+      <p class="small">So a shortfall in tons stacked this week shows up in ounces poured weeks and months later.
+         Plan vs actual on ounces needs pad inventory by stacking date, not just this week's production.
+         Curve parameters are placeholders; a site would fit them from column tests and pad history.</p>
+      <table>
+        <tr><th>Stacked</th><th class="num">Ore t</th><th class="num">Contained oz</th><th class="num">Days on pad</th><th class="num">Recovered to date</th></tr>
+        
+        <tr><td class="nowrap">Sun 15 Nov</td><td class="num">45,469</td><td class="num">827</td>
+            <td class="num">5</td><td class="num">5.2%</td></tr>
+        
+        <tr><td class="nowrap">Mon 16 Nov</td><td class="num">46,186</td><td class="num">835</td>
+            <td class="num">4</td><td class="num">4.2%</td></tr>
+        
+        <tr><td class="nowrap">Tue 17 Nov</td><td class="num">40,184</td><td class="num">721</td>
+            <td class="num">3</td><td class="num">3.2%</td></tr>
+        
+        <tr><td class="nowrap">Wed 18 Nov</td><td class="num">47,377</td><td class="num">853</td>
+            <td class="num">2</td><td class="num">2.2%</td></tr>
+        
+        <tr><td class="nowrap">Thu 19 Nov</td><td class="num">42,177</td><td class="num">756</td>
+            <td class="num">1</td><td class="num">1.1%</td></tr>
+        
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Sources and checks</h2>
+    <div class="two">
+      <table>
+        <tr><th>Source system</th><th class="num">Rows</th></tr>
+        <tr><td>Mine plan</td><td class="num">56</td></tr><tr><td>Fleet management (truck loads)</td><td class="num">6,598</td></tr><tr><td>Maintenance (down events)</td><td class="num">12</td></tr>
+      </table>
+      <table>
+        <tr><th>Check</th><th class="num">Result</th></tr>
+        <tr><td>Truck loads that fall outside any shift window</td><td class="num pass">PASS (0)</td></tr><tr><td>Maintenance events ending before they start</td><td class="num pass">PASS (0)</td></tr><tr><td>Maintenance events on equipment unknown to the fleet system</td><td class="num pass">PASS (0)</td></tr><tr><td>Plan rows with no actual production</td><td class="num pass">PASS (0)</td></tr><tr><td>Largest gap between shortfall and sum of drivers (tons)</td><td class="num pass">PASS (0.0)</td></tr>
+      </table>
+    </div>
+    <p class="small">Pipeline: Python loads each system into SQLite, SQL reconciles them by shift window (night shift crosses midnight, and maintenance events can straddle shifts), Lua explains each shortfall by driver, and this page is rendered at 2026-11-20 02:36.</p>
+  </div>
+</div>
+</body>
+</html>

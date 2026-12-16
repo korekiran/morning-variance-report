@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shift Simulator: Kiran Kore</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: a working tool shown live on a screen share; plain words anyone can follow.
+IDEA: a mine shift board: break a truck, and the morning report rewrites itself.
+PICTURE: the live morning report itself, large, beside the controls.
+COLOUR and TYPE: pine field (Colorado high country), white report sheet, one gold accent; Archivo + Source Sans 3.
+LAYOUT: pine hero with controls left and report right; how-it-works and Lua source below.
+*/
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#0f1714);--ink:light-dark(#17201c,#e8eee9);--muted:light-dark(#56635c,#a3b1a9);
+  --line:light-dark(#dfe5e1,#26332d);--card:light-dark(#fff,#16211c);
+  --pine:#1d3a31;--pine2:#264a3f;--pline:#3b6356;--gold:#c99a2e;--goldInk:light-dark(#8a6512,#e2b955)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,system-ui,sans-serif;margin:0;text-wrap:balance}
+.band{padding:clamp(24px,3.5vw,52px) max(4vw,16px)}
+.in{max-width:1180px;margin:0 auto}
+.hero{background:var(--pine);color:#eef3ef}
+.who{font-size:15px;color:#b9cbc1}
+.hero h1{font-size:clamp(28px,3.8vw,44px);line-height:1.06;color:#fff;margin:4px 0 8px}
+.lede{color:#d6e2db;margin:0;max-width:70ch}
+.app{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.25fr);gap:20px;margin-top:24px;align-items:start}
+.panel{background:var(--pine2);border:1px solid var(--pline);border-radius:14px;padding:16px 18px}
+.panel h2{font-size:15px;color:#fff;margin-bottom:10px}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+button{font:600 15px "Source Sans 3",sans-serif;min-height:44px;padding:0 14px;border-radius:8px;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.pre{background:transparent;color:#eef3ef;border:1px solid #6f8f83}
+.pre[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#1a1405}
+.ctl{padding:10px 0;border-top:1px solid var(--pline)}
+.ctl .top{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.ctl label{font-weight:600;color:#fff}
+.ctl .val{font-weight:700;color:var(--gold);white-space:nowrap}
+.ctl small{display:block;color:#a9bdb3;font-size:13px}
+input[type=range]{width:100%;accent-color:var(--gold);height:28px}
+.ev{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;align-items:center}
+.x{min-height:32px;padding:0 10px;background:transparent;border:1px solid #6f8f83;color:#d6e2db;font-size:13px}
+.add{width:100%;margin-top:10px;background:#eef3ef;color:var(--pine);border:0}
+.tog{display:flex;align-items:center;gap:10px;color:#fff;font-weight:600;min-height:44px}
+.tog input{width:22px;height:22px;accent-color:var(--gold)}
+.sheet{background:#fff;color:#17201c;border-radius:14px;padding:18px 20px;box-shadow:0 14px 40px rgba(0,0,0,.28)}
+.sh{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:13px;color:#56635c}
+.eng{font-weight:700;color:#2f6b4f;white-space:nowrap}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}
+.kpi{border:1px solid #e3e7eb;border-radius:10px;padding:10px 12px}
+.kpi .l{font-size:12px;color:#56635c}
+.kpi .v{font:800 clamp(20px,2.6vw,30px)/1.1 Archivo,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.neg{color:#a8402c}.pos{color:#2f7a4f}
+.sum{border-left:4px solid var(--gold);background:#fbf8ee;padding:10px 14px;border-radius:6px;font-size:16px;transition:background .4s}
+.sum.flash{background:#f3e5b8}
+.dr{margin-top:14px}
+.dr h3{font-size:14px;color:#56635c;margin-bottom:6px}
+.d{display:grid;grid-template-columns:22px minmax(0,1fr) 78px 46px;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid #eef1f3;font-size:15px}
+.d .n{font-weight:800;color:#8a6512}
+.d .t{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.d .s{text-align:right;font-weight:700;white-space:nowrap}
+.meter{height:7px;background:#ece8da;border-radius:4px;margin-top:4px}
+.meter i{display:block;height:100%;background:var(--gold);border-radius:4px;transition:width .35s}
+.d small{color:#56635c}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:14px;margin-top:14px}
+th,td{padding:6px 6px;border-bottom:1px solid #eef1f3;text-align:right;white-space:nowrap}
+th{font-size:12px;color:#56635c;font-weight:600}
+th:first-child,td:first-child{text-align:left}
+.scroll{overflow-x:auto}
+.note{font-size:13px;color:#a8bdb2;margin-top:14px}
+h2.sec{font-size:clamp(22px,2.4vw,28px);margin-bottom:14px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.c{border:1px solid var(--line);border-radius:12px;padding:16px 18px;background:var(--card)}
+.c .q{font-size:14px;color:var(--goldInk);font-weight:600;margin-bottom:6px}
+.c h3{font-size:17px;margin-bottom:4px}.c p{margin:0;color:var(--muted)}
+.alt{background:light-dark(#f5f7f5,#121c18)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
+ul{margin:0;padding-left:20px}li{margin:6px 0}
+details{border:1px solid var(--line);border-radius:12px;padding:12px 16px;background:var(--card);margin-top:16px}
+summary{cursor:pointer;font-weight:700;min-height:28px}
+pre{overflow-x:auto;font-size:13px;line-height:1.45;background:light-dark(#f4f6f5,#0b120f);padding:12px;border-radius:8px}
+.foot{color:var(--muted)}.foot b{color:var(--ink)}
+@media(max-width:900px){.app,.grid3,.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){.kpis{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.kpis .kpi:last-child{grid-column:1/-1}.d{grid-template-columns:20px minmax(0,1fr) 44px}.d .t{display:none}}
+@media(prefers-reduced-motion:reduce){.meter i,.sum{transition:none}}
+</style>
+</head>
+<body>
+<section class="band hero">
+  <div class="in">
+    <div class="who">Kiran Kore · Data Engineer · mining data prototype</div>
+    <h1>Break a truck. Watch the morning report explain it.</h1>
+    <p class="lede">A working prototype of a mine's morning reporting: plan, production and maintenance data brought into one view. Change anything on the left and the report on the right recalculates instantly. The calculations run in a Lua module, live in your browser.</p>
+
+    <div class="app">
+      <div class="panel" aria-label="Shift controls">
+        <h2>Scenario</h2>
+        <div class="presets" role="group" aria-label="Presets">
+          <button class="pre" data-p="thu" aria-pressed="true">Thursday (sample)</button>
+          <button class="pre" data-p="clean" aria-pressed="false">Clean day</button>
+          <button class="pre" data-p="snow" aria-pressed="false">Snowstorm night</button>
+        </div>
+
+        <div class="ctl">
+          <div class="top"><span style="font-weight:600;color:#fff">Truck breakdowns</span></div>
+          <small>Hours each truck was down for maintenance</small>
+          <div id="events"></div>
+          <button class="add" id="add">+ Break another truck</button>
+        </div>
+
+        <div class="ctl">
+          <div class="top"><label for="cyc">East Pit night: haul cycle</label><span class="val" id="cycV"></span></div>
+          <small>Minutes per round trip. Plan is 32.</small>
+          <input type="range" id="cyc" min="30" max="42" step="0.1">
+        </div>
+
+        <div class="ctl">
+          <div class="top"><label for="pay">North Pit day: truck payload</label><span class="val" id="payV"></span></div>
+          <small>Tons per load. Plan is 240.</small>
+          <input type="range" id="pay" min="220" max="245" step="0.5">
+        </div>
+
+        <div class="ctl">
+          <label class="tog"><input type="checkbox" id="snow"> Snow on night shift (+3 min every haul, both pits)</label>
+        </div>
+      </div>
+
+      <div class="sheet" aria-live="polite">
+        <div class="sh"><span>Morning variance report · operating day Thursday</span><span class="eng" id="eng">Calculated in Lua</span></div>
+        <div class="kpis">
+          <div class="kpi"><div class="l">Planned tons</div><div class="v" id="kPlan"></div></div>
+          <div class="kpi"><div class="l">Actual tons</div><div class="v" id="kAct"></div></div>
+          <div class="kpi"><div class="l">Variance</div><div class="v" id="kVar"></div></div>
+        </div>
+        <div class="sum" id="sum"></div>
+        <div class="dr"><h3>Top reasons</h3><div id="drivers"></div></div>
+        <div class="scroll"><table id="tbl"></table></div>
+      </div>
+    </div>
+    <div class="note">Made-up data shaped like an open-pit, heap-leach gold mine: 12 haul trucks across two pits, two 12-hour shifts. No real mine's data is used.</div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="in">
+    <h2 class="sec">What it does</h2>
+    <div class="grid3">
+      <div class="c"><div class="q">Plan and actuals in one place</div>
+        <h3>Three systems, one view</h3><p>Mine plan, truck loads and maintenance events, lined up by shift and pit. The full version reconciles 6,600 truck loads across 14 days.</p></div>
+      <div class="c"><div class="q">Python, SQL and Lua</div>
+        <h3>All three languages</h3><p>Python runs the pipeline, SQL does the joins, and the site calculations live in a Lua module. The same Lua file drives this page.</p></div>
+      <div class="c"><div class="q">Calculations you can trust</div>
+        <h3>Numbers that tie out</h3><p>Every ton of shortfall is assigned to a cause, and anything the causes don't explain is shown, never hidden.</p></div>
+    </div>
+    <details><summary>See the Lua calculation module running this page</summary><pre id="luaShow"></pre></details>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="in two">
+    <div>
+      <h2 class="sec">What I bring</h2>
+      <ul>
+        <li>Six years consolidating data from 30+ disconnected systems into one trusted view</li>
+        <li>Automated plan-versus-actual reconciliation that catches gaps before numbers are reported</li>
+        <li>Production support: job monitoring, incident triage, root cause analysis, on-call</li>
+        <li>MS in Business Analytics, University of Colorado Denver; based in Colorado</li>
+      </ul>
+    </div>
+    <div>
+      <h2 class="sec">Straight about the gaps</h2>
+      <ul>
+        <li><b>No mining experience.</b> I'd learn the operation from the people who run it. My father spent his career as a coal miner, so site work isn't abstract to me.</li>
+        <li><b>New to Lua.</b> This prototype is where I started. It's a small language and quick to pick up.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="in">
+    <h2 class="sec">Next step</h2>
+    <p class="foot">I'd welcome a conversation about mining and operations data work.<br>
+    <b>Kiran Kore</b> · kirankore619@gmail.com · <a href="https://www.linkedin.com/in/kirankore-data" target="_blank" rel="noopener" style="color:var(--goldInk)">LinkedIn</a></p>
+  </div>
+</section>
+
+<script type="text/x-lua" id="lua">-- variance.lua: site calculation module (pure functions, no I/O)
+-- Units: short tons, minutes, hours.
+local M = {}
+
+-- Planned haulage rate for one truck, tons per operating hour.
+function M.rate_tph(payload_t, cycle_min)
+  if cycle_min <= 0 then return 0 end
+  return payload_t * 60 / cycle_min
+end
+
+-- Tons lost while a truck was down, valued at plan rate.
+function M.downtime_loss(down_hrs, plan_payload_t, plan_cycle_min)
+  return down_hrs * M.rate_tph(plan_payload_t, plan_cycle_min)
+end
+
+-- Tons lost because trucks carried less than target payload.
+function M.payload_loss(loads, plan_payload_t, actual_payload_t)
+  return loads * (plan_payload_t - actual_payload_t)
+end
+
+-- Tons lost because haul cycles ran longer than plan.
+function M.cycle_loss(operating_hrs, actual_payload_t, plan_cycle_min, actual_cycle_min)
+  if actual_cycle_min <= 0 then return 0 end
+  local plan_loads   = operating_hrs * 60 / plan_cycle_min
+  local actual_loads = operating_hrs * 60 / actual_cycle_min
+  return (plan_loads - actual_loads) * actual_payload_t
+end
+
+return M</script>
+<script src="fengari-web.js"></script>
+<script>
+{
+const PLAN_PAY=240, PLAN_CYC=32, OP_HRS=10.5;
+const PITS={"North Pit":["T203","T204","T205","T206","T207","T208","T209"],"East Pit":["T210","T211","T212","T213","T214"]};
+const SHIFTS=["Day","Night"];
+const REASONS=["Hydraulic hose failure","Tire change","Engine fault","Brake inspection","Electrical fault","Fuel system"];
+const luaSrc=document.getElementById('lua').textContent;
+document.getElementById('luaShow').textContent=luaSrc;
+
+// Calculation engine: the Lua module above, run by Fengari (Lua in the browser).
+// Falls back to an identical JavaScript copy only if Fengari cannot load.
+let call, engine;
+const jsM={1:(p,c)=>c<=0?0:p*60/c,2:(h,p,c)=>h*(c<=0?0:p*60/c),3:(l,pp,ap)=>l*(pp-ap),
+  4:(o,ap,pc,ac)=>ac<=0?0:(o*60/pc-o*60/ac)*ap};
+try{
+  const f=fengari.load(`local M=(function() ${luaSrc} end)()
+    local F={M.rate_tph,M.downtime_loss,M.payload_loss,M.cycle_loss}
+    return function(_,i,a,b,c,d) return F[i](a,b,c,d) end`)();
+  if(Math.round(f(1,240,32))!==450) throw 0;
+  call=(i,...a)=>f(i,...a); engine='Calculated in Lua';
+}catch(e){ call=(i,...a)=>jsM[i](...a); engine='Calculated in JavaScript (Lua unavailable)'; }
+document.getElementById('eng').textContent=engine;
+
+const PRESETS={
+  thu:{events:[{t:"T206",pit:"North Pit",sh:"Night",h:7.5,r:"Hydraulic hose failure"},{t:"T211",pit:"East Pit",sh:"Day",h:1.5,r:"Tire change"}],cyc:33.8,pay:236,snow:false},
+  clean:{events:[],cyc:32,pay:240,snow:false},
+  snow:{events:[{t:"T206",pit:"North Pit",sh:"Night",h:2,r:"Electrical fault"}],cyc:32,pay:240,snow:true}
+};
+let S=JSON.parse(JSON.stringify(PRESETS.thu));
+const $=id=>document.getElementById(id);
+const n0=v=>Math.round(v).toLocaleString('en-US');
+
+function renderEvents(){
+  $('events').innerHTML=S.events.map((e,i)=>`
+    <div class="ctl" style="border-top:0;padding:8px 0 4px">
+      <div class="ev">
+        <div class="top"><label for="ev${i}">${e.t} · ${e.pit}, ${e.sh.toLowerCase()}</label><span class="val" id="evV${i}">${e.h.toFixed(1)} h</span></div>
+        <button class="x" data-rm="${i}" aria-label="Fix ${e.t}">Fixed</button>
+      </div>
+      <small>${e.r}</small>
+      <input type="range" id="ev${i}" data-ev="${i}" min="0" max="12" step="0.5" value="${e.h}">
+    </div>`).join('') || '<small style="padding:8px 0;display:block">No breakdowns. Every truck ran the full shift.</small>';
+}
+function syncControls(){
+  $('cyc').value=S.cyc; $('pay').value=S.pay; $('snow').checked=S.snow;
+  $('cycV').textContent=S.cyc.toFixed(1)+' min'; $('payV').textContent=S.pay.toFixed(1)+' t';
+  renderEvents();
+}
+
+function compute(){
+  const rows=[], drivers=[];
+  let plan=0, act=0;
+  for(const sh of SHIFTS) for(const pit in PITS){
+    const trucks=PITS[pit].length;
+    const evs=S.events.filter(e=>e.pit===pit&&e.sh===sh);
+    const down=evs.reduce((a,e)=>a+e.h,0);
+    let cyc=(pit==="East Pit"&&sh==="Night")?S.cyc:PLAN_CYC;
+    if(S.snow&&sh==="Night") cyc+=3;
+    const pay=(pit==="North Pit"&&sh==="Day")?S.pay:PLAN_PAY;
+    const op=Math.max(trucks*OP_HRS-down,0);
+    const p=trucks*OP_HRS*call(1,PLAN_PAY,PLAN_CYC);
+    const loads=op*60/cyc, a=loads*pay;
+    const dT=call(2,down,PLAN_PAY,PLAN_CYC), pT=call(3,loads,PLAN_PAY,pay), cT=call(4,op,pay,PLAN_CYC,cyc);
+    const other=(p-a)-dT-pT-cT;
+    plan+=p; act+=a;
+    rows.push({sh,pit,p,a,dT,pT,cT,other});
+    const where=`${pit}, ${sh.toLowerCase()} shift`;
+    for(const e of evs) drivers.push({tons:call(2,e.h,PLAN_PAY,PLAN_CYC),title:`${e.t} down ${e.h.toFixed(1)} h`,sub:`${e.r.toLowerCase()}, ${where}`,phrase:`${e.t} being down ${e.h.toFixed(1)} hours (${e.r.toLowerCase()}) in ${where}`});
+    if(pT>1) drivers.push({tons:pT,title:`Light payloads`,sub:`${pay.toFixed(1)} t vs 240 plan, ${where}`,phrase:`light truck payloads in ${where}`});
+    if(cT>1) drivers.push({tons:cT,title:S.snow&&sh==="Night"?`Slow hauls in snow`:`Slow haul cycles`,sub:`${cyc.toFixed(1)} min vs 32 plan, ${where}`,phrase:`${S.snow&&sh==="Night"?'snow slowing hauls':'slow haul cycles'} in ${where}`});
+  }
+  drivers.sort((x,y)=>y.tons-x.tons);
+  return {rows,drivers,plan,act,short:plan-act};
+}
+
+function summary(r){
+  const s=r.short, pct=s/r.plan;
+  if(s<1) return `Thursday hit plan: ${n0(r.act)} tons moved against ${n0(r.plan)} planned. No breakdowns, haul cycles and payloads on target. Nothing to chase this morning.`;
+  const d=r.drivers, top=d.slice(0,3), share=x=>Math.round(x.tons/s*100);
+  let t=`Thursday finished ${n0(s)} tons (${(pct*100).toFixed(1)}%) below plan. `;
+  t+=`The biggest cause was ${d[0].phrase}, worth about ${n0(d[0].tons)} tons, or ${share(d[0])}% of the gap.`;
+  if(top.length>1) t+=` Next ${top.length>2?'were':'was'} ${top.slice(1).map(x=>`${x.phrase} (${n0(x.tons)} t)`).join(' and ')}.`;
+  if(d.length>3) t+=` Together the top three explain ${Math.round(top.reduce((a,x)=>a+x.tons,0)/s*100)}% of the shortfall.`;
+  return t;
+}
+
+let last='';
+function render(){
+  const r=compute();
+  $('kPlan').textContent=n0(r.plan); $('kAct').textContent=n0(r.act);
+  const v=-r.short/r.plan*100;
+  $('kVar').textContent=(v>=0?'+':'−')+Math.abs(v).toFixed(1)+'%';
+  $('kVar').className='v '+(v< -0.05?'neg':'pos');
+  const t=summary(r);
+  if(t!==last){ $('sum').textContent=t; $('sum').classList.add('flash'); setTimeout(()=>$('sum').classList.remove('flash'),350); last=t; }
+  const top=r.drivers.slice(0,3);
+  $('drivers').innerHTML=top.length?top.map((x,i)=>`
+    <div class="d"><div class="n">${i+1}</div>
+      <div><b>${x.title}</b> <small>${x.sub}</small><div class="meter"><i style="width:${Math.min(100,x.tons/r.short*100)}%"></i></div></div>
+      <div class="t">${n0(x.tons)} t</div><div class="s">${Math.round(x.tons/r.short*100)}%</div></div>`).join('')
+    :'<div class="d" style="grid-template-columns:1fr"><small>No shortfall to explain.</small></div>';
+  $('tbl').innerHTML=`<tr><th>Shift · pit</th><th>Plan t</th><th>Actual t</th><th>Var</th><th>Downtime</th><th>Payload</th><th>Cycle</th></tr>`+
+    r.rows.map(x=>{const vv=(x.a-x.p)/x.p*100;return `<tr><td>${x.sh} · ${x.pit}</td><td>${n0(x.p)}</td><td>${n0(x.a)}</td>
+      <td class="${vv< -0.05?'neg':'pos'}">${vv>=0?'+':'−'}${Math.abs(vv).toFixed(1)}%</td><td>${n0(x.dT)}</td><td>${n0(x.pT)}</td><td>${n0(x.cT+x.other)}</td></tr>`}).join('');
+}
+
+function setPreset(k){
+  S=JSON.parse(JSON.stringify(PRESETS[k]));
+  document.querySelectorAll('.pre').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===k));
+  syncControls(); render();
+}
+function custom(){ document.querySelectorAll('.pre').forEach(b=>b.setAttribute('aria-pressed','false')); }
+
+document.querySelectorAll('.pre').forEach(b=>b.addEventListener('click',()=>setPreset(b.dataset.p)));
+$('cyc').addEventListener('input',e=>{S.cyc=+e.target.value;$('cycV').textContent=S.cyc.toFixed(1)+' min';custom();render();});
+$('pay').addEventListener('input',e=>{S.pay=+e.target.value;$('payV').textContent=S.pay.toFixed(1)+' t';custom();render();});
+$('snow').addEventListener('change',e=>{S.snow=e.target.checked;custom();render();});
+$('events').addEventListener('input',e=>{const i=e.target.dataset.ev;if(i===undefined)return;S.events[i].h=+e.target.value;$('evV'+i).textContent=S.events[i].h.toFixed(1)+' h';custom();render();});
+$('events').addEventListener('click',e=>{const i=e.target.dataset.rm;if(i===undefined)return;S.events.splice(+i,1);custom();renderEvents();render();});
+$('add').addEventListener('click',()=>{
+  const used=new Set(S.events.map(e=>e.t));
+  const pool=[];for(const pit in PITS)for(const t of PITS[pit])if(!used.has(t))pool.push([t,pit]);
+  if(!pool.length)return;
+  const [t,pit]=pool[Math.floor(Math.random()*pool.length)];
+  S.events.push({t,pit,sh:SHIFTS[Math.floor(Math.random()*2)],h:4,r:REASONS[Math.floor(Math.random()*REASONS.length)]});
+  custom();renderEvents();render();
+});
+
+syncControls(); render();
+}
+</script>
+</body>
+</html>
